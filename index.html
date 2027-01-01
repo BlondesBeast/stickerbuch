@@ -1,0 +1,62 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KuschelChaos Stickerbuch</title><style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--paper);color:#5a3347;font:17px/1.45 system-ui,sans-serif;--cover:#ed87b2;--paper:#fff0f5;--tief:#9c2f63}
+button,select,input{font:inherit;color:inherit;border:2px solid var(--cover);border-radius:14px;padding:10px 16px;background:#fff}button,select{cursor:pointer}button:disabled{opacity:.35;cursor:default}
+.voll{background:var(--tief);border-color:var(--tief);color:#fff;font-weight:700}:focus-visible{outline:3px solid #5a3347;outline-offset:2px}
+main{max-width:1080px;margin:auto;padding:20px 16px 50px}
+#start{display:flex;gap:44px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:85vh}#start form{flex:1 1 320px;max-width:430px}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.1;margin:0 0 12px;text-wrap:balance}#start form div{display:flex;gap:8px}#start input{flex:1;min-width:0}
+#meldung{min-height:3em;font-weight:600}
+.cover{position:relative;width:min(380px,84vw);aspect-ratio:3/4;border-radius:14px;overflow:hidden;box-shadow:0 14px 34px #5a334740;container-type:inline-size}.cover img{width:100%;height:100%;display:block}
+.owner{position:absolute;left:36%;top:35.1%;width:35%;height:6.7%;display:flex;align-items:center;justify-content:center;color:#8e163e;font-weight:800;font-family:Georgia,serif;line-height:1;white-space:nowrap}
+#kopf{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}#kopf h1{font-size:clamp(26px,5vw,38px);margin:0;overflow-wrap:anywhere}#kopf p{margin:4px 0}
+progress{width:min(320px,80vw);height:14px;accent-color:var(--tief)}.reihe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#buch{margin:20px 0;background:var(--cover);border-radius:22px;padding:12px}#seite{background:var(--paper);border-radius:13px;padding:16px}#seite h2{margin:0 0 12px;font-size:20px;text-align:center}
+#feld{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.platz{position:relative;aspect-ratio:1;border:2px dashed var(--cover);border-radius:16px;padding:0;background:#ffffff80;display:grid;place-items:center;font-size:34px;color:var(--cover);overflow:hidden}
+.platz.hat{border-style:solid;background:#fff}.platz.selten.hat{background:radial-gradient(closest-side,#ffdf7a,#fff)}
+.bild{position:absolute;inset:5px;background-size:400% 400%;background-repeat:no-repeat}img.bild{width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain}
+.nr,.mal{position:absolute;font-size:13px;font-weight:700;border-radius:9px;padding:1px 7px;background:#fff;color:#5a3347}.nr{left:5px;top:5px}.mal{right:5px;top:5px;background:var(--tief);color:#fff}
+.platz:not(.hat) .nr{background:none}
+dialog{border:8px solid var(--cover);border-radius:28px;padding:20px;text-align:center;background:var(--paper);color:inherit;max-width:min(460px,94vw)}dialog::backdrop{background:#3a1c2cb0}#gross{position:relative;width:min(360px,76vw);aspect-ratio:1;margin:auto}
+#leer{text-align:center;padding:40px 10px}small{display:block;margin-top:14px}
+@media(max-width:600px){#feld{grid-template-columns:repeat(2,minmax(0,1fr))}#buch{padding:7px}#seite{padding:10px}#start{gap:22px}}
+</style></head><body><main>
+<section id="start"><div class="cover"><img id="cov" src="cover/0.webp" alt="Cover des KuschelChaos Stickerbuchs"><span class="owner" id="owner">von dir</span></div>
+<form id="suche"><h1>Dein Stickerbuch</h1><p>Gib deinen Twitch-Namen ein und schau dir an, welche Sticker du schon gesammelt hast.</p><div><input id="name" aria-label="Twitch-Name" placeholder="Twitch-Name" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40"><button class="voll">Öffnen</button></div><p id="meldung" role="status"></p></form></section>
+<section id="album" hidden><div id="kopf"><div><h1 id="wer"></h1><p id="stand"></p><progress id="balken" max="300"></progress></div><div class="reihe"><label>Farbe <select id="farbe"></select></label><button id="teilen">Link kopieren</button><button id="zurueck">Anderes Album</button></div></div>
+<div id="buch"><div id="seite"><h2 id="titel"></h2><div id="feld"></div><p id="leer" hidden>Hier sind noch keine Sticker. Beim nächsten Abo geht es los!</p></div></div>
+<div class="reihe" style="justify-content:center"><button id="vor">← Zurück</button><select id="sprung" aria-label="Seite"></select><button id="nach">Weiter →</button><button id="nur" aria-pressed="false">Nur meine Sticker</button></div><small style="text-align:center">✨ = seltener Sticker. Neue Sticker erscheinen nach ein paar Minuten.</small></section>
+</main><dialog id="zoom"><div id="gross"></div><h2 id="ztitel"></h2><p id="ztext"></p><button id="zu" class="voll">Schließen</button></dialog><script>
+const $=i=>document.getElementById(i),pad=n=>String(n).padStart(3,'0');
+const special={20:'Goldfolie',30:'Regenbogen',33:'Disco',45:'Kristall',48:'Holo',49:'Magie',50:'Regenbogen-Holo',170:'Regenbogen-Holo',175:'Magie',178:'Goldglitzer',179:'Sterne',180:'Goldfolie',192:'Mondschein',195:'Licht',200:'Goldfolie',207:'Grün',220:'Goldfolie',229:'Regenbogen-Holo',230:'Goldfolie',233:'Regenbogen',240:'Regenbogen-Holo',242:'Sterne',246:'Goldglitzer',248:'Kristall',250:'Goldfolie',256:'Regenbogen',258:'Holo',260:'Goldfolie',265:'Goldglitzer',269:'Buntglitzer',271:'Goldfolie',273:'Goldglitzer',282:'Sterne',286:'Goldglitzer',287:'Holo',290:'Regenbogen-Holo',291:'Regenbogen',292:'Feuer',293:'Buntglitzer',294:'Goldfolie',295:'Feuer',296:'Holo',297:'Magie',298:'Sterne',299:'Regenbogen-Holo',300:'Kristall'};
+const farben=[['Rosa','#ed87b2','#fff0f5','#9c2f63'],['Lila','#a88bd4','#f3eaff','#64429a'],['Hellblau','#83bce8','#eaf6ff','#24618f'],['Mint','#83cbb0','#eafff5','#236b50'],['Pfirsich','#efa78c','#fff0e7','#9a4526'],['Gelb','#eac66b','#fff9e4','#7c5a06'],['Dunkel','#777080','#e4dfe8','#453f4d'],['Rot','#d96979','#ffe9ed','#9b2435']];
+const kat=n=>n<=50?'Kuschelige Kühe':n<=120?'Hunde':n<=160?'Katzen':n<=180?'Bären':n<=200?'Waldtiere':n<=230?'Kleintiere':n<=260?'Pferde':n<=270?'Bauernhof':n<=280?'Zoo':n<=290?'Meerestiere':'Fantasy';
+const teil=p=>{const a=kat(p*16+1),b=kat(Math.min(300,p*16+16));return a===b?a:a+' / '+b};
+const gh=location.hostname.match(/^(.+)\.github\.io$/i),quelle=gh?'https://raw.githubusercontent.com/'+gh[1]+'/'+(location.pathname.split('/')[1]||gh[0])+'/daten/sammlungen.json':'sammlungen.json';
+let ich=null,seite=0,nur=false,farbe=0;
+const merke=(k,v)=>{try{if(v===undefined)return localStorage.getItem('kc-'+k);localStorage.setItem('kc-'+k,v)}catch(e){return null}};
+async function laden(){const r=await fetch(quelle,{cache:'no-cache'});if(r.status===404)return[];if(!r.ok)throw Error(r.status);return r.json()}
+function setzeFarbe(i){farbe=farben[i]?+i:0;const f=farben[farbe],s=document.body.style;s.setProperty('--cover',f[1]);s.setProperty('--paper',f[2]);s.setProperty('--tief',f[3]);$('cov').src='cover/'+farbe+'.webp';$('farbe').value=farbe}
+function bild(n){if(special[n]){const i=new Image();i.className='bild';i.alt='';i.onerror=()=>i.replaceWith(blatt(n));i.src='selten/'+pad(n)+'.webp';return i}return blatt(n)}
+function blatt(n){const d=document.createElement('span'),k=(n-1)%16;d.className='bild';d.style.backgroundImage='url(sticker/'+String(Math.floor((n-1)/16)+1).padStart(2,'0')+'.webp)';d.style.backgroundPosition=(k%4)*100/3+'% '+Math.floor(k/4)*100/3+'%';return d}
+function span(c,t){const s=document.createElement('span');s.className=c;s.textContent=t;return s}
+function platz(n){const c=ich.c[n]||0,d=document.createElement(c?'button':'div');d.className='platz'+(c?' hat':'')+(special[n]?' selten':'');if(c){d.append(bild(n));d.setAttribute('aria-label','Sticker '+pad(n)+(special[n]?', selten':'')+' ansehen');d.onclick=()=>zoom(n,c)}else d.append('♡');d.append(span('nr',pad(n)+(special[n]?' ✨':'')));if(c>1)d.append(span('mal','×'+c));return d}
+function zoom(n,c){$('gross').replaceChildren(bild(n));$('ztitel').textContent='Sticker '+pad(n)+(special[n]?' ✨':'');$('ztext').textContent=kat(n)+(special[n]?' · Selten: '+special[n]:'')+(c>1?' · '+c+'-mal gezogen':'');$('zoom').showModal()}
+function zeige(){const hat=Object.keys(ich.c).map(Number).filter(n=>ich.c[n]>0).sort((a,b)=>a-b),r=hat.filter(n=>special[n]).length,dop=hat.reduce((a,n)=>a+ich.c[n]-1,0);
+  $('wer').textContent='Stickerbuch von '+ich.n;$('stand').textContent=hat.length+' von 300 Stickern · '+r+' von 46 seltenen ✨ · '+dop+' doppelt';$('balken').value=hat.length;
+  const l=nur?hat:Array.from({length:16},(_,i)=>seite*16+i+1).filter(n=>n<=300);$('titel').textContent=nur?'Alle gesammelten Sticker':teil(seite);$('feld').replaceChildren(...l.map(platz));$('leer').hidden=!!l.length;
+  $('vor').disabled=nur||seite===0;$('nach').disabled=nur||seite===18;$('sprung').disabled=nur;$('sprung').value=seite;$('nur').textContent=nur?'Ganzes Album':'Nur meine Sticker';$('nur').setAttribute('aria-pressed',nur)}
+async function oeffne(name){name=name.trim().replace(/^@/,'');if(!name){$('meldung').textContent='Bitte gib deinen Twitch-Namen ein.';return}$('meldung').textContent='Album wird gesucht …';
+  let alle;try{alle=await laden()}catch(e){$('meldung').textContent='Die Sammlungen konnten gerade nicht geladen werden. Versuch es in ein paar Minuten noch einmal.';return}
+  ich=alle.find(x=>x.n.toLowerCase()===name.toLowerCase());if(!ich){$('meldung').textContent='Für „'+name+'“ gibt es noch kein Album. Es entsteht mit deinem ersten Abo. Ganz neue Sticker brauchen ein paar Minuten.';return}
+  merke('name',ich.n);$('meldung').textContent='';history.replaceState(null,'','?u='+encodeURIComponent(ich.n));const e=Object.keys(ich.c).map(Number).sort((a,b)=>a-b)[0]||1;seite=Math.floor((e-1)/16);nur=false;$('start').hidden=true;$('album').hidden=false;zeige();scrollTo(0,0)}
+function owner(){const n=$('name').value.trim()||'dir';$('owner').textContent='von '+n;$('owner').style.fontSize=Math.min(7,55/(n.length+4))+'cqw'}
+farben.forEach((f,i)=>$('farbe').add(new Option(f[0],i)));for(let i=0;i<19;i++)$('sprung').add(new Option((i+1)+'. '+teil(i),i));
+$('suche').onsubmit=e=>{e.preventDefault();oeffne($('name').value)};$('name').oninput=owner;$('farbe').onchange=e=>{setzeFarbe(e.target.value);merke('farbe',farbe)};
+$('sprung').onchange=e=>{seite=+e.target.value;zeige()};$('vor').onclick=()=>{seite--;zeige()};$('nach').onclick=()=>{seite++;zeige()};$('nur').onclick=()=>{nur=!nur;zeige()};
+$('zurueck').onclick=()=>{$('album').hidden=true;$('start').hidden=false;history.replaceState(null,'',location.pathname);$('name').select()};
+$('teilen').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('teilen').textContent='Kopiert!'}catch(e){$('teilen').textContent='Bitte oben aus der Adresszeile kopieren'}setTimeout(()=>$('teilen').textContent='Link kopieren',2500)};
+$('zu').onclick=()=>$('zoom').close();$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()};
+setzeFarbe(merke('farbe')||0);const u=new URLSearchParams(location.search).get('u');$('name').value=u||merke('name')||'';owner();if(u)oeffne(u);
+</script></body></html>
