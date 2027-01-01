@@ -20,6 +20,7 @@ progress{width:min(320px,80vw);height:14px;accent-color:var(--tief)}.reihe{displ
 .platz:not(.hat) .nr{background:none}
 dialog{border:8px solid var(--cover);border-radius:28px;padding:20px;text-align:center;background:var(--paper);color:inherit;max-width:min(460px,94vw)}dialog::backdrop{background:#3a1c2cb0}#gross{position:relative;width:min(360px,76vw);aspect-ratio:1;margin:auto}
 #leer{text-align:center;padding:40px 10px}small{display:block;margin-top:14px}
+#info{max-width:680px;margin:26px auto 0;border:2px solid var(--cover);border-radius:18px;background:#fff;padding:0 18px}#info summary{cursor:pointer;font-weight:700;padding:12px 0}#info h3{margin:14px 0 4px;font-size:18px}#info p,#info ul{margin:4px 0 12px}#info ul{padding-left:22px}#info table{border-collapse:collapse;width:100%;margin:8px 0}#info th,#info td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--cover)}
 @media(max-width:600px){#feld{grid-template-columns:repeat(2,minmax(0,1fr))}#buch{padding:7px}#seite{padding:10px}#start{gap:22px}}
 </style></head><body><main>
 <section id="start"><div class="cover"><img id="cov" src="cover/0.webp" alt="Cover des KuschelChaos Stickerbuchs"><span class="owner" id="owner">von dir</span></div>
@@ -27,6 +28,14 @@ dialog{border:8px solid var(--cover);border-radius:28px;padding:20px;text-align:
 <section id="album" hidden><div id="kopf"><div><h1 id="wer"></h1><p id="stand"></p><progress id="balken" max="302"></progress></div><div class="reihe"><label>Farbe <select id="farbe"></select></label><button id="teilen">Link kopieren</button><button id="zurueck">Anderes Album</button></div></div>
 <div id="buch"><div id="seite"><h2 id="titel"></h2><div id="feld"></div><p id="leer" hidden>Hier sind noch keine Sticker. Beim nächsten Abo geht es los!</p></div></div>
 <div class="reihe" style="justify-content:center"><button id="vor">← Zurück</button><select id="sprung" aria-label="Seite"></select><button id="nach">Weiter →</button><button id="nur" aria-pressed="false">Nur meine Sticker</button></div><small style="text-align:center">✨ = selten, 👑 = legendär. Neue Sticker erscheinen nach ein paar Minuten.</small></section>
+<details id="info"><summary>🐾 Infos und Chancen</summary>
+<p>Die Sticker sind ein kleines Dankeschön zum Abo. Sie kosten nichts extra, haben keinen Geldwert und können nicht getauscht, verkauft oder ausgezahlt werden.</p>
+<h3>Wer bekommt Sticker?</h3>
+<ul><li>Abo oder verschenktes Abo: 1 Sticker pro Abo</li><li>Verlängerung ab 6 Monaten insgesamt: 5 Sticker, mit den Chancen wie bei 5 Abos</li><li>Abo geschenkt bekommen: 1 normaler Sticker</li><li>Anonym verschenkt: kein Sticker für den Schenkenden, die Beschenkten bekommen ihren trotzdem</li></ul>
+<h3>Chancen pro Sticker</h3>
+<table><tr><th>Abos auf einmal</th><th>Selten ✨</th><th>Legendär 👑</th></tr><tr><td>1 bis 4</td><td>ca. 5 %</td><td>0,5 %</td></tr><tr><td>5 bis 9</td><td>ca. 7 %</td><td>0,5 %</td></tr><tr><td>ab 10</td><td>ca. 9 %</td><td>0,5 %</td></tr></table>
+<p>Ab 100 Abos auf einmal ist mindestens ein seltener oder legendärer Sticker dabei. Alle anderen Sticker sind normale. Es wird jedes Mal zufällig gezogen, doppelte sind möglich.</p>
+<p>Diese Aktion kommt von Blondes_Beast und gehört nicht zu Twitch.</p></details>
 </main><dialog id="zoom"><div id="gross"></div><h2 id="ztitel"></h2><p id="ztext"></p><button id="zu" class="voll">Schließen</button></dialog><script>
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(3,'0');
 const special={20:'Goldfolie',30:'Regenbogen',33:'Disco',45:'Kristall',48:'Holo',49:'Magie',50:'Regenbogen-Holo',170:'Regenbogen-Holo',175:'Magie',178:'Goldglitzer',179:'Sterne',180:'Goldfolie',192:'Mondschein',195:'Licht',200:'Goldfolie',207:'Grün',220:'Goldfolie',229:'Regenbogen-Holo',230:'Goldfolie',233:'Regenbogen',240:'Regenbogen-Holo',242:'Sterne',246:'Goldglitzer',248:'Kristall',250:'Goldfolie',256:'Regenbogen',258:'Holo',260:'Goldfolie',265:'Goldglitzer',269:'Buntglitzer',271:'Goldfolie',273:'Goldglitzer',282:'Sterne',286:'Goldglitzer',287:'Holo',290:'Regenbogen-Holo',291:'Regenbogen',292:'Feuer',293:'Buntglitzer',294:'Goldfolie',295:'Feuer',296:'Holo',297:'Magie',298:'Sterne',299:'Regenbogen-Holo',300:'Kristall',301:'Glitzertruck',302:'Zombiekuh'},rang=n=>n>300?2:special[n]?1:0,zeichen=n=>['',' ✨',' 👑'][rang(n)];
