@@ -34,7 +34,7 @@ const farben=[['Rosa','#ed87b2','#fff0f5','#9c2f63'],['Lila','#a88bd4','#f3eaff'
 const kat=n=>n<=50?'Kuschelige Kühe':n<=120?'Hunde':n<=160?'Katzen':n<=180?'Bären':n<=200?'Waldtiere':n<=230?'Kleintiere':n<=260?'Pferde':n<=270?'Bauernhof':n<=280?'Zoo':n<=290?'Meerestiere':'Fantasy';
 const teil=p=>{const a=kat(p*16+1),b=kat(Math.min(300,p*16+16));return a===b?a:a+' / '+b};
 const gh=location.hostname.match(/^(.+)\.github\.io$/i),quelle=gh?'https://raw.githubusercontent.com/'+gh[1]+'/'+(location.pathname.split('/')[1]||gh[0])+'/daten/sammlungen.json':'sammlungen.json';
-let ich=null,seite=0,nur=false,farbe=0;
+let ich=null,seite=0,nur=false,farbe=0,katalog=false;
 const merke=(k,v)=>{try{if(v===undefined)return localStorage.getItem('kc-'+k);localStorage.setItem('kc-'+k,v)}catch(e){return null}};
 async function laden(){const r=await fetch(quelle,{cache:'no-cache'});if(r.status===404)return[];if(!r.ok)throw Error(r.status);return r.json()}
 function setzeFarbe(i){farbe=farben[i]?+i:0;const f=farben[farbe],s=document.body.style;s.setProperty('--cover',f[1]);s.setProperty('--paper',f[2]);s.setProperty('--tief',f[3]);$('cov').src='cover/'+farbe+'.webp';$('farbe').value=farbe}
@@ -44,10 +44,11 @@ function span(c,t){const s=document.createElement('span');s.className=c;s.textCo
 function platz(n){const c=ich.c[n]||0,d=document.createElement(c?'button':'div');d.className='platz'+(c?' hat':'')+(special[n]?' selten':'');if(c){d.append(bild(n));d.setAttribute('aria-label','Sticker '+pad(n)+(special[n]?', selten':'')+' ansehen');d.onclick=()=>zoom(n,c)}else d.append('♡');d.append(span('nr',pad(n)+(special[n]?' ✨':'')));if(c>1)d.append(span('mal','×'+c));return d}
 function zoom(n,c){$('gross').replaceChildren(bild(n));$('ztitel').textContent='Sticker '+pad(n)+(special[n]?' ✨':'');$('ztext').textContent=kat(n)+(special[n]?' · Selten: '+special[n]:'')+(c>1?' · '+c+'-mal gezogen':'');$('zoom').showModal()}
 function zeige(){const hat=Object.keys(ich.c).map(Number).filter(n=>ich.c[n]>0).sort((a,b)=>a-b),r=hat.filter(n=>special[n]).length,dop=hat.reduce((a,n)=>a+ich.c[n]-1,0);
-  $('wer').textContent='Stickerbuch von '+ich.n;$('stand').textContent=hat.length+' von 300 Stickern · '+r+' von 46 seltenen ✨ · '+dop+' doppelt';$('balken').value=hat.length;
-  const l=nur?hat:Array.from({length:16},(_,i)=>seite*16+i+1).filter(n=>n<=300);$('titel').textContent=nur?'Alle gesammelten Sticker':teil(seite);$('feld').replaceChildren(...l.map(platz));$('leer').hidden=!!l.length;
-  $('vor').disabled=nur||seite===0;$('nach').disabled=nur||seite===18;$('sprung').disabled=nur;$('sprung').value=seite;$('nur').textContent=nur?'Ganzes Album':'Nur meine Sticker';$('nur').setAttribute('aria-pressed',nur)}
-async function oeffne(name){name=name.trim().replace(/^@/,'');if(!name){$('meldung').textContent='Bitte gib deinen Twitch-Namen ein.';return}$('meldung').textContent='Album wird gesucht …';
+  $('wer').textContent=katalog?'Alle 300 Sticker':'Stickerbuch von '+ich.n;$('balken').hidden=katalog;$('stand').textContent=katalog?'254 normale und 46 seltene ✨':hat.length+' von 300 Stickern · '+r+' von 46 seltenen ✨ · '+dop+' doppelt';$('balken').value=hat.length;
+  const l=nur?(katalog?hat.filter(n=>special[n]):hat):Array.from({length:16},(_,i)=>seite*16+i+1).filter(n=>n<=300);$('titel').textContent=nur?(katalog?'Alle 46 seltenen Sticker ✨':'Alle gesammelten Sticker'):teil(seite);$('feld').replaceChildren(...l.map(platz));$('leer').hidden=!!l.length;
+  $('vor').disabled=nur||seite===0;$('nach').disabled=nur||seite===18;$('sprung').disabled=nur;$('sprung').value=seite;$('nur').textContent=nur?(katalog?'Alle Sticker':'Ganzes Album'):katalog?'Nur seltene ✨':'Nur meine Sticker';$('nur').setAttribute('aria-pressed',nur)}
+function alleZeigen(){katalog=true;ich={n:'',c:Object.fromEntries(Array.from({length:300},(_,i)=>[i+1,1]))};seite=0;nur=false;$('start').hidden=true;$('album').hidden=false;zeige()}
+async function oeffne(name){katalog=false;name=name.trim().replace(/^@/,'');if(!name){$('meldung').textContent='Bitte gib deinen Twitch-Namen ein.';return}$('meldung').textContent='Album wird gesucht …';
   let alle;try{alle=await laden()}catch(e){$('meldung').textContent='Die Sammlungen konnten gerade nicht geladen werden. Versuch es in ein paar Minuten noch einmal.';return}
   ich=alle.find(x=>x.n.toLowerCase()===name.toLowerCase());if(!ich){$('meldung').textContent='Für „'+name+'“ gibt es noch kein Album. Es entsteht mit deinem ersten Abo. Ganz neue Sticker brauchen ein paar Minuten.';return}
   merke('name',ich.n);$('meldung').textContent='';history.replaceState(null,'','?u='+encodeURIComponent(ich.n));const e=Object.keys(ich.c).map(Number).sort((a,b)=>a-b)[0]||1;seite=Math.floor((e-1)/16);nur=false;$('start').hidden=true;$('album').hidden=false;zeige();scrollTo(0,0)}
@@ -58,5 +59,5 @@ $('sprung').onchange=e=>{seite=+e.target.value;zeige()};$('vor').onclick=()=>{se
 $('zurueck').onclick=()=>{$('album').hidden=true;$('start').hidden=false;history.replaceState(null,'',location.pathname);$('name').select()};
 $('teilen').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('teilen').textContent='Kopiert!'}catch(e){$('teilen').textContent='Bitte oben aus der Adresszeile kopieren'}setTimeout(()=>$('teilen').textContent='Link kopieren',2500)};
 $('zu').onclick=()=>$('zoom').close();$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()};
-setzeFarbe(merke('farbe')||0);const u=new URLSearchParams(location.search).get('u');$('name').value=u||merke('name')||'';owner();if(u)oeffne(u);
+setzeFarbe(merke('farbe')||0);const q=new URLSearchParams(location.search),u=q.get('u');$('name').value=u||merke('name')||'';owner();if(q.has('alle'))alleZeigen();else if(u)oeffne(u);
 </script></body></html>
